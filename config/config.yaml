@@ -1,0 +1,47 @@
+deduplication:
+  ir_threshold: 0.75        # TF-IDF cosine similarity threshold for candidate pairs
+  ml_threshold: 0.85        # LogisticRegression probability threshold for duplicate verdict
+  ir_min_df: 1              # TfidfVectorizer min_df (set to 5 in production)
+  ir_max_df: 0.95           # TfidfVectorizer max_df
+  model_path: "models/trained/classifier.pkl"   # path to pre-trained model (optional)
+
+api:
+  host: "0.0.0.0"
+  port: 8000
+  jwt_secret: "changeme-in-production"
+  jwt_algorithm: "HS256"
+  jwt_expire_minutes: 60
+  tls_enabled: false        # set true in production, provide tls_cert/tls_key paths
+  tls_cert: ""
+  tls_key: ""
+
+database:
+  url: "postgresql+asyncpg://dedup:dedup@localhost:5432/dedup"
+  pool_size: 10
+
+kafka:
+  bootstrap_servers: "localhost:9092"
+  input_topic: "vuln-records"
+  output_topic: "dedup-results"
+  consumer_group: "dedup-group"
+  enabled: false            # set true when Kafka profile is active
+
+consul:
+  host: "localhost"
+  port: 8500
+  enabled: false
+
+vault:
+  addr: "http://localhost:8200"
+  token: ""
+  enabled: false
+
+defectdojo:
+  url: ""
+  api_key: ""
+  polling_interval_seconds: 900   # 15 minutes
+  webhook_secret: ""
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s %(levelname)s %(name)s: %(message)s"

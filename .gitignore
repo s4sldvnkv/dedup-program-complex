@@ -1,0 +1,60 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Сборка / дистрибутивы
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+
+# Виртуальные окружения
+.venv/
+venv/
+env/
+ENV/
+
+# Тесты, типизация, линтеры, покрытие
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.cache/
+
+# ---- Секреты / конфиг ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---- Локальные данные (volumes, дампы, артефакты) ----
+data/
+*.sqlite3
+*.log
+logs/
+
+# ---- IDE / редакторы ----
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ---- OS ----
+.DS_Store
+Thumbs.db
+
+Солодовников_вкр.pdf
+kickoff.md
+
+# ---- Claude Code ----
+.claude/
+# Если используешь .claudeignore только для себя:
+# .claudeignore

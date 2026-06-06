@@ -1,0 +1,165 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Usage:
+#   docker compose up dedup-api                        # API only (default)
+#   docker compose --profile infra up                  # + Postgres, Kafka, Consul, Vault
+#   docker compose --profile defectdojo up             # + DefectDojo stack
+#   docker compose --profile infra --profile defectdojo up   # everything
+# ─────────────────────────────────────────────────────────────────────────────
+
+services:
+
+  # ── Core API ──────────────────────────────────────────────────────────────
+  dedup-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: dedup-complex:latest
+    container_name: dedup-api
+    ports:
+      - "8000:8000"
+    environment:
+      DEDUP_CONFIG: /app/config/config.yaml
+    volumes:
+      - ../config:/app/config:ro
+      - ../models:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    depends_on:
+      postgres:
+        condition: service_healthy
+        required: false
+
+  # ── DefectDojo connector (separate process) ────────────────────────────────
+  dedup-connector:
+    image: dedup-complex:latest
+    container_name: dedup-connector
+    command: ["python", "-m", "connector.defectdojo"]
+    environment:
+      DEDUP_CONFIG: /app/config/config.yaml
+    volumes:
+      - ../config:/app/config:ro
+    depends_on:
+      - dedup-api
+    profiles:
+      - defectdojo
+
+  # ── Infrastructure ─────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: dedup-postgres
+    environment:
+      POSTGRES_USER: dedup
+      POSTGRES_PASSWORD: dedup
+      POSTGRES_DB: dedup
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dedup"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    profiles:
+      - infra
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: dedup-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    profiles:
+      - infra
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: dedup-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    profiles:
+      - infra
+
+  consul:
+    image: hashicorp/consul:1.18
+    container_name: dedup-consul
+    ports:
+      - "8500:8500"
+    command: agent -dev -client=0.0.0.0
+    profiles:
+      - infra
+
+  vault:
+    image: hashicorp/vault:1.16
+    container_name: dedup-vault
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: dev-token
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    cap_add:
+      - IPC_LOCK
+    profiles:
+      - infra
+
+  # ── DefectDojo ─────────────────────────────────────────────────────────────
+  defectdojo-db:
+    image: postgres:16-alpine
+    container_name: defectdojo-db
+    environment:
+      POSTGRES_USER: defectdojo
+      POSTGRES_PASSWORD: defectdojo
+      POSTGRES_DB: defectdojo
+    volumes:
+      - defectdojo_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U defectdojo"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    profiles:
+      - defectdojo
+
+  defectdojo-redis:
+    image: redis:7-alpine
+    container_name: defectdojo-redis
+    profiles:
+      - defectdojo
+
+  defectdojo:
+    image: defectdojo/defectdojo-django:latest
+    container_name: defectdojo
+    depends_on:
+      defectdojo-db:
+        condition: service_healthy
+      defectdojo-redis:
+        condition: service_started
+    ports:
+      - "8080:8080"
+    environment:
+      DD_DATABASE_URL: postgresql://defectdojo:defectdojo@defectdojo-db:5432/defectdojo
+      DD_SECRET_KEY: "changeme-defectdojo-secret"
+      DD_ALLOWED_HOSTS: "*"
+      DD_CELERY_BROKER_URL: redis://defectdojo-redis:6379/0
+      DD_DJANGO_METRICS_ENABLED: "False"
+    profiles:
+      - defectdojo
+
+volumes:
+  postgres_data:
+  defectdojo_db_data:

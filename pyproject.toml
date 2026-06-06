@@ -1,0 +1,71 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dedup-complex"
+version = "0.1.0"
+description = "Data deduplication software complex for information security"
+requires-python = ">=3.11"
+dependencies = [
+    # Core ML/IR
+    "scikit-learn>=1.4",
+    "numpy>=1.26",
+    "networkx>=3.3",
+    # NLP preprocessing
+    "nltk>=3.8",
+    # Data validation
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    # API
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "python-jose[cryptography]>=3.3",
+    "aiohttp>=3.9",
+    # Config / serialization
+    "pyyaml>=6.0",
+    "jsonschema>=4.22",
+    # CLI
+    "click>=8.1",
+    # Async DB (optional, needed when PostgreSQL profile is active)
+    "sqlalchemy[asyncio]>=2.0",
+    "asyncpg>=0.29",
+    # Kafka (optional, needed when infra profile is active)
+    "aiokafka>=0.11",
+    # Utilities
+    "python-multipart>=0.0.9",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2",
+    "pytest-asyncio>=0.23",
+    "pytest-cov>=5.0",
+    "httpx>=0.27",
+    "ruff>=0.4",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+dedup = "dedup.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true

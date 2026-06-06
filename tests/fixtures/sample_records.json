@@ -1,0 +1,67 @@
+[
+  {
+    "record_id": "11111111-1111-1111-1111-111111111111",
+    "payload": {
+      "name": "SQL Injection in login form",
+      "description": "The login endpoint is vulnerable to SQL injection via the username parameter.",
+      "tags": ["sqli", "injection", "critical"],
+      "severity": "critical"
+    },
+    "template_id": "sqli-login-001",
+    "timestamp": "2024-01-10T10:00:00Z",
+    "issue_type": "nuclei",
+    "origin_entity": {"ip": "192.168.1.1", "port": 443}
+  },
+  {
+    "record_id": "22222222-2222-2222-2222-222222222222",
+    "payload": {
+      "name": "SQL Injection in login form",
+      "description": "The login endpoint is vulnerable to SQL injection via the username parameter.",
+      "tags": ["sqli", "injection", "critical"],
+      "severity": "critical"
+    },
+    "template_id": "sqli-login-001",
+    "timestamp": "2024-01-10T10:05:00Z",
+    "issue_type": "nuclei",
+    "origin_entity": {"ip": "192.168.1.1", "port": 443}
+  },
+  {
+    "record_id": "33333333-3333-3333-3333-333333333333",
+    "payload": {
+      "name": "Open SSH Port Detected",
+      "description": "An SSH service was found running on port 22. Ensure it is properly secured.",
+      "tags": ["ssh", "exposure"],
+      "severity": "low"
+    },
+    "template_id": "ssh-open-port",
+    "timestamp": "2024-01-11T08:00:00Z",
+    "issue_type": "nmap",
+    "origin_entity": {"ip": "10.0.0.5", "port": 22}
+  },
+  {
+    "record_id": "44444444-4444-4444-4444-444444444444",
+    "payload": {
+      "name": "Cross-Site Scripting (XSS) reflected",
+      "description": "A reflected XSS vulnerability was found in the search parameter of the application.",
+      "tags": ["xss", "reflected", "web"],
+      "severity": "high"
+    },
+    "template_id": "xss-reflected-001",
+    "timestamp": "2024-01-12T14:00:00Z",
+    "issue_type": "burp",
+    "origin_entity": {"ip": "192.168.2.10", "port": 80}
+  },
+  {
+    "record_id": "55555555-5555-5555-5555-555555555555",
+    "payload": {
+      "name": "SQL Injection vulnerability in authentication form",
+      "description": "Authentication form at login endpoint susceptible to SQL injection attack via username field.",
+      "tags": ["sqli", "injection"],
+      "severity": "critical"
+    },
+    "template_id": "sqli-login-001",
+    "timestamp": "2024-01-10T11:00:00Z",
+    "issue_type": "zap",
+    "origin_entity": {"ip": "192.168.1.1", "port": 443}
+  }
+]
